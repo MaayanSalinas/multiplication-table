@@ -1,6 +1,6 @@
 // מסך הכניסה עם הקוד החד־פעמי: מופיע בפתיחה הראשונה, כשהטלפון עוד לא מחובר לאף בן משפחה.
-// הקוד הוא 8 תווים (מוצג כ־XXXX-XXXX). השרת מנרמל בעצמו אותיות קטנות, מקפים ורווחים,
-// ומתקן O->0 ו־I/L->1, אז כאן רק מסדרים את התצוגה ומונעים שליחה של קוד באורך לא נכון.
+// הקוד הוא 6 ספרות (מוצג כ־123-456). בטלפון נפתחת מקלדת מספרים.
+// כאן רק מסדרים את התצוגה ומונעים שליחה של קוד באורך לא נכון. השרת בודק את השאר.
 
 import { esc, ltr } from '../ui.js';
 
@@ -26,7 +26,7 @@ export function messageFor(result) {
     case 'busy':
       return { kind: 'error', text: `יש עכשיו יותר מדי ניסיונות כניסה. אפשר לנסות שוב בעוד ${minutesUntil(result.retry_at)} דקות.` };
     case 'invalid_format':
-      return { kind: 'error', text: `קוד הוא 8 תווים, אותיות באנגלית ומספרים. למשל ${ltr('K7MD-42PX', 'code-ex')}` };
+      return { kind: 'error', text: `הקוד הוא 6 ספרות, למשל ${ltr('482-739', 'code-ex')}` };
     case 'offline':
       return { kind: 'info', text: 'בשביל הכניסה הראשונה צריך אינטרנט. אחרי זה האפליקציה עובדת גם בלי.' };
     default:
@@ -40,20 +40,21 @@ function lockedMessage(retryAt) {
   return { kind: 'error', text: `היו יותר מדי ניסיונות. אפשר לנסות שוב בעוד ${mins} דקות${at}.` };
 }
 
-// "k7md42px" -> "K7MD-42PX"
+// "482739" -> "482-739"
+export const CODE_DIGITS = 6;
 export function formatCode(raw) {
-  const clean = String(raw).toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 8);
-  return clean.length > 4 ? `${clean.slice(0, 4)}-${clean.slice(4)}` : clean;
+  const clean = String(raw).replace(/[^0-9]/g, '').slice(0, CODE_DIGITS);
+  return clean.length > 3 ? `${clean.slice(0, 3)}-${clean.slice(3)}` : clean;
 }
 
 const codeLength = (text) => text.replace(/-/g, '').length;
 
 // במצב דוגמה (‎?demo) המסך מוצג עם מצב שגיאה לפי הכתובת, למשל ‎#/login/invalid. בלי שרת.
 const DEMO_STATES = {
-  invalid: { code: 'K7MD-42PQ', result: { reason: 'invalid', attempts_left: 3 } },
-  locked: { code: 'K7MD-42PQ', result: { reason: 'locked', retry_at: new Date(Date.now() + 12 * 60000).toISOString() } },
-  offline: { code: 'K7MD-42PX', result: { reason: 'offline' } },
-  format: { code: 'K7MD-4', result: { reason: 'invalid_format' } },
+  invalid: { code: '482-731', result: { reason: 'invalid', attempts_left: 3 } },
+  locked: { code: '482-731', result: { reason: 'locked', retry_at: new Date(Date.now() + 12 * 60000).toISOString() } },
+  offline: { code: '482-739', result: { reason: 'offline' } },
+  format: { code: '482-7', result: { reason: 'invalid_format' } },
 };
 
 export function mount(el, params = []) {
@@ -78,9 +79,9 @@ export function mountWith(el, { redeem, onDone, initial = null, initialCode = ''
 
     <form class="card lg-form" id="lg-form" novalidate>
       <label class="lg-label" for="lg-code">קוד כניסה</label>
-      <input class="lg-input" id="lg-code" name="code" dir="ltr" inputmode="text"
-             autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false"
-             maxlength="9" placeholder="XXXX-XXXX" aria-describedby="lg-msg">
+      <input class="lg-input" id="lg-code" name="code" dir="ltr" inputmode="numeric" pattern="[0-9-]*"
+             autocomplete="one-time-code" autocorrect="off" spellcheck="false"
+             maxlength="7" placeholder="123-456" aria-describedby="lg-msg">
       <p class="lg-msg" id="lg-msg" role="status" aria-live="polite" hidden></p>
       <button type="submit" class="btn-primary" id="lg-submit">כניסה</button>
     </form>
@@ -122,7 +123,7 @@ export function mountWith(el, { redeem, onDone, initial = null, initialCode = ''
     e.preventDefault();
     if (busy) return;
     const code = input.value;
-    if (codeLength(code) !== 8) {
+    if (codeLength(code) !== CODE_DIGITS) {
       show(messageFor({ reason: 'invalid_format' }));
       input.focus();
       return;

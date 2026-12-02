@@ -10,4 +10,4 @@ export const ADMIN_ROUTE = 'ryppgavjr6';
 
 // גרסת הקבצים של מסך הניהול. מעלים אותה בכל שינוי במסך הניהול, כדי שהדפדפן לא ישתמש בעותק ישן.
 // (צריך להעלות גם את ?v= בשורות ה-import שבראש js/admin/index.js)
-export const ADMIN_VERSION = '3';
+export const ADMIN_VERSION = '4';

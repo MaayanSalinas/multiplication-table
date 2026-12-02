@@ -8,8 +8,8 @@
 //   new          בן משפחה חדש
 //   new/me       פרופיל השחקן של המנהל
 
-import * as api from './api.js?v=3';            // ?v= = ADMIN_VERSION שב-js/config.js
-import { dailyBars, testLine } from './charts.js?v=3';
+import * as api from './api.js?v=4';            // ?v= = ADMIN_VERSION שב-js/config.js
+import { dailyBars, testLine } from './charts.js?v=4';
 import { buildStats, summarize, MAX, factKey } from '../logic.js';
 import { esc, ltr, eq, legendHtml, LEVEL_LABELS, daysText } from '../ui.js';
 import { go, redirect, replace } from '../nav.js';
@@ -59,62 +59,35 @@ function fresh(host) {
 
 let freshCode = null;   // קוד שהופק עכשיו. מוצג פעם אחת ולא נשמר בשום מקום
 
-/* ---------- שורת מצב זמנית לאבחון (DIAG): תוסר אחרי שהבעיה תימצא ---------- */
-let diagMounts = 0;
-function diag(text) {
-  let line = document.getElementById('mg-diag');
-  if (!line) {
-    line = document.createElement('div');
-    line.id = 'mg-diag';
-    line.style.cssText = 'position:fixed;inset-inline:0;bottom:0;z-index:99;padding:6px 10px;font:12px/1.4 system-ui,sans-serif;background:#222;color:#fff;direction:rtl;text-align:center';
-    document.body.appendChild(line);
-  }
-  const time = new Date().toLocaleTimeString('he-IL');
-  line.textContent = `אבחון ${time} · כניסות למסך: ${diagMounts} · ${text}`;
-  console.log('[admin-diag]', text);
-}
-
 export default {
   title: 'ניהול',
   mount(el, params = []) {
-    diagMounts++;
-    diag('1 המסך נטען');
     loadStyles();
     let alive = true;
-    const guard = (fn) => async (...args) => {
-      if (!alive) { diag('הכניסה הזאת הוחלפה בכניסה חדשה לפני הציור'); return; }
-      await fn(...args);
-      diag(`3 צויר: ${fn.name} · תווים במסך: ${el.textContent.trim().length}`);
-    };
+    const guard = (fn) => async (...args) => { if (alive) await fn(...args); };
     el.innerHTML = '<p class="mg-loading">טוען…</p>';
-    const slow = setTimeout(() => diag('תקוע יותר מ-10 שניות בהמתנה לתשובה מהשרת'), 10_000);
 
     (async () => {
       let me;
       try {
         me = await api.whoAmI();
-        clearTimeout(slow);
-        diag(`2 תשובה מהשרת: מנהל=${me && me.is_admin ? 'כן' : 'לא'}, מחובר=${me && me.linked ? 'כן' : 'לא'}`);
       } catch (err) {
-        clearTimeout(slow);
-        diag(`2 שגיאה: ${err && (err.message || err.code || String(err))}`);
         console.warn(err);
         if (alive) el.innerHTML = `<p class="mg-loading">${navigator.onLine ? 'משהו השתבש. אפשר לנסות שוב.' : 'מסך הניהול צריך אינטרנט.'}</p>`;
         return;
       }
-      if (!alive) { diag('הכניסה הזאת הוחלפה בכניסה חדשה לפני הציור'); return; }
+      if (!alive) return;
       if (!me.is_admin) return guard(loginView)(el);
       const [view, id, extra] = params;
       if (view === 'p' && id) return guard(detailView)(el, id, extra === 'code');
       if (view === 'new') return guard(newView)(el, id === 'me');
       return guard(overviewView)(el);
     })().catch((err) => {
-      diag(`שגיאה בציור: ${err && (err.message || String(err))}`);
       console.warn('admin', err);
       if (alive) el.innerHTML = '<p class="mg-loading">משהו השתבש. אפשר לנסות שוב.</p>';
     });
 
-    return () => { alive = false; clearTimeout(slow); };
+    return () => { alive = false; };
   },
 };
 
@@ -244,8 +217,6 @@ async function detailView(host, id, showCode) {
   const name = esc(p.display_name);
 
   el.innerHTML = `
-    ${code ? codeCard(code, p) : ''}
-
     <section class="card mg-head">
       ${avatar(p, 'xl')}
       <div class="mg-head-main">
@@ -289,7 +260,7 @@ async function detailView(host, id, showCode) {
 
     <section class="card mg-block mg-manage">
       <h3 class="mg-block-title">ניהול</h3>
-      <button type="button" class="btn-primary" data-act="code">${d.devices.length ? 'קוד כניסה לטלפון נוסף' : 'קוד כניסה חדש'}</button>
+      ${code ? codeCard(code, p) : `<button type="button" class="btn-primary" data-act="code">${d.devices.length ? 'קוד כניסה לטלפון נוסף' : 'קוד כניסה חדש'}</button>`}
       ${p.active_code_expires_at && !code ? `<p class="mg-sub">יש קוד פעיל עד ${esc(when.format(new Date(p.active_code_expires_at)))}. קוד חדש יבטל אותו.</p>` : ''}
 
       <h4 class="mg-mini">טלפונים מחוברים</h4>
@@ -313,6 +284,8 @@ async function detailView(host, id, showCode) {
 
       <button type="button" class="mg-link danger mg-delete" data-act="delete">מחיקת ${name} לצמיתות</button>
     </section>`;
+
+  if (code) el.querySelector('.mg-code').scrollIntoView({ block: 'center' });
 
   el.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-act]');

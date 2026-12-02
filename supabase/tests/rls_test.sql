@@ -538,7 +538,7 @@ begin
     -- ---------------------------------------------------------------
     -- Login codes
     -- ---------------------------------------------------------------
-    v_step := 'admin creates a code: 8 characters, 7 days, only a fingerprint stored';
+    v_step := 'admin creates a code: 6 digits, 7 days, only a fingerprint stored';
     j := public.create_login_code(p_a);
     code_1 := j->>'code';
     select count(*) into n from public.login_codes
@@ -548,27 +548,27 @@ begin
        and expires_at > now() + interval '6 days 23 hours'
        and expires_at <= now() + interval '7 days';
     v_r := v_r || jsonb_build_object('check', v_step, 'pass',
-      n = 1 and code_1 ~ '^[0-9A-HJKMNP-TV-Z]{8}$'
-      and j->>'code_display' = substr(code_1, 1, 4) || '-' || substr(code_1, 5, 4));
+      n = 1 and code_1 ~ '^[0-9]{6}$'
+      and j->>'code_display' = substr(code_1, 1, 3) || '-' || substr(code_1, 4, 3));
 
     perform set_config('request.jwt.claim.sub', uid_x::text, true),
             set_config('request.jwt.claims', c_x, true),
             set_config('role', 'authenticated', true);
 
     v_step := 'a wrong code is refused and leaves 4 attempts';
-    j := public.redeem_code('ZZZZ-ZZZ0');
+    j := public.redeem_code(case when code_1 = '000000' then '000-001' else '000-000' end);
     v_r := v_r || jsonb_build_object('check', v_step, 'pass',
       not (j->>'ok')::boolean and j->>'reason' = 'invalid' and (j->>'attempts_left')::integer = 4);
 
     v_step := 'a malformed code is refused without using up an attempt';
     j := public.redeem_code('abc');
     ok := not (j->>'ok')::boolean and j->>'reason' = 'invalid_format';
-    j := public.redeem_code('ZZZZ-ZZZ1');
+    j := public.redeem_code(case when code_1 = '000002' then '000-003' else '000-002' end);
     v_r := v_r || jsonb_build_object('check', v_step, 'pass',
       ok and (j->>'attempts_left')::integer = 3);
 
-    v_step := 'the right code works, typed in lower case with a dash';
-    j := public.redeem_code(lower(substr(code_1, 1, 4)) || ' - ' || lower(substr(code_1, 5, 4)));
+    v_step := 'the right code works, typed with spaces and a dash';
+    j := public.redeem_code(substr(code_1, 1, 3) || ' - ' || substr(code_1, 4, 3));
     v_r := v_r || jsonb_build_object('check', v_step, 'pass',
       (j->>'ok')::boolean and (j->'profile'->>'id')::uuid = p_a);
 

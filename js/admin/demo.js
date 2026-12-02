@@ -79,4 +79,4 @@ export function detail(id) {
   };
 }
 
-export const CODE = { code: 'K7MD42PX', code_display: 'K7MD-42PX', expires_at: ago(-7) };
+export const CODE = { code: '482739', code_display: '482-739', expires_at: ago(-7) };
