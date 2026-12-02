@@ -59,35 +59,62 @@ function fresh(host) {
 
 let freshCode = null;   // קוד שהופק עכשיו. מוצג פעם אחת ולא נשמר בשום מקום
 
+/* ---------- שורת מצב זמנית לאבחון (DIAG): תוסר אחרי שהבעיה תימצא ---------- */
+let diagMounts = 0;
+function diag(text) {
+  let line = document.getElementById('ad-diag');
+  if (!line) {
+    line = document.createElement('div');
+    line.id = 'ad-diag';
+    line.style.cssText = 'position:fixed;inset-inline:0;bottom:0;z-index:99;padding:6px 10px;font:12px/1.4 system-ui,sans-serif;background:#222;color:#fff;direction:rtl;text-align:center';
+    document.body.appendChild(line);
+  }
+  const time = new Date().toLocaleTimeString('he-IL');
+  line.textContent = `אבחון ${time} · כניסות למסך: ${diagMounts} · ${text}`;
+  console.log('[admin-diag]', text);
+}
+
 export default {
   title: 'ניהול',
   mount(el, params = []) {
+    diagMounts++;
+    diag('1 המסך נטען');
     loadStyles();
     let alive = true;
-    const guard = (fn) => async (...args) => { if (alive) await fn(...args); };
+    const guard = (fn) => async (...args) => {
+      if (!alive) { diag('הכניסה הזאת הוחלפה בכניסה חדשה לפני הציור'); return; }
+      await fn(...args);
+      diag(`3 צויר: ${fn.name} · תווים במסך: ${el.textContent.trim().length}`);
+    };
     el.innerHTML = '<p class="ad-loading">טוען…</p>';
+    const slow = setTimeout(() => diag('תקוע יותר מ-10 שניות בהמתנה לתשובה מהשרת'), 10_000);
 
     (async () => {
       let me;
       try {
         me = await api.whoAmI();
+        clearTimeout(slow);
+        diag(`2 תשובה מהשרת: מנהל=${me && me.is_admin ? 'כן' : 'לא'}, מחובר=${me && me.linked ? 'כן' : 'לא'}`);
       } catch (err) {
+        clearTimeout(slow);
+        diag(`2 שגיאה: ${err && (err.message || err.code || String(err))}`);
         console.warn(err);
         if (alive) el.innerHTML = `<p class="ad-loading">${navigator.onLine ? 'משהו השתבש. אפשר לנסות שוב.' : 'מסך הניהול צריך אינטרנט.'}</p>`;
         return;
       }
-      if (!alive) return;
+      if (!alive) { diag('הכניסה הזאת הוחלפה בכניסה חדשה לפני הציור'); return; }
       if (!me.is_admin) return guard(loginView)(el);
       const [view, id, extra] = params;
       if (view === 'p' && id) return guard(detailView)(el, id, extra === 'code');
       if (view === 'new') return guard(newView)(el, id === 'me');
       return guard(overviewView)(el);
     })().catch((err) => {
+      diag(`שגיאה בציור: ${err && (err.message || String(err))}`);
       console.warn('admin', err);
       if (alive) el.innerHTML = '<p class="ad-loading">משהו השתבש. אפשר לנסות שוב.</p>';
     });
 
-    return () => { alive = false; };
+    return () => { alive = false; clearTimeout(slow); };
   },
 };
 
