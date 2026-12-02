@@ -1,0 +1,80 @@
+/* ---------- מסך התגים ---------- */
+
+.view-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 10px;
+}
+
+.bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+
+/* סיכום למעלה */
+
+.bd-summary { padding: 18px; display: flex; align-items: center; gap: 16px; }
+
+.bd-summary-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--m-learning);
+  color: #3A2600;
+  flex: none;
+}
+
+.bd-summary-icon .icon { width: 30px; height: 30px; }
+.bd-summary-text { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bd-summary-num { font-size: 32px; font-weight: 700; line-height: 1.1; }
+.bd-summary-lbl { font-size: 15px; color: var(--text-2); margin-bottom: 6px; }
+
+/* קבוצה */
+
+.bd-group { display: flex; flex-direction: column; gap: 8px; }
+
+.bd-group-title {
+  margin: 0;
+  padding-inline: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.bd-group-count { font-size: 14px; font-weight: 500; color: var(--text-2); }
+
+.bd-list { list-style: none; margin: 0; padding: 4px 14px; }
+
+.bd-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.bd-row + .bd-row { border-top: 1px solid var(--border); }
+
+/* העיגול של התג: אפור כשעוד לא הושג, זהוב כשהושג */
+.bd-medal {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 700;
+  flex: none;
+}
+
+.bd-row.earned .bd-medal { background: var(--m-learning); color: #3A2600; }
+
+.bd-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bd-title { font-size: 16px; font-weight: 700; }
+.bd-desc { font-size: 13px; color: var(--text-2); }
+.bd-row:not(.earned) .bd-title { color: var(--text-2); }
+.bd-bar { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.bd-bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+
+.bd-status { flex: none; display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--text-2); }
+.bd-row.earned .bd-status { color: var(--m-mastered); font-weight: 600; }
+:root[data-theme="light"] .bd-row.earned .bd-status { color: var(--m-mastered-fg); }
+.bd-status .icon { width: 18px; height: 18px; stroke-width: 2.6; }

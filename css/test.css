@@ -1,0 +1,102 @@
+/* ---------- מסך מבחן ---------- */
+
+.view-test {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 10px;
+  flex: 1;
+}
+
+/* פתיחה */
+
+.ts-intro { padding: 20px 18px; display: flex; align-items: flex-start; gap: 16px; }
+
+.ts-intro-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex: none;
+}
+
+.ts-intro-icon .icon { width: 28px; height: 28px; }
+
+.ts-rules { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
+.ts-rules li { padding-inline-start: 16px; position: relative; }
+.ts-rules li::before { content: ""; position: absolute; inset-inline-start: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+.ts-best { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.ts-best-lbl { font-size: 15px; color: var(--text-2); }
+.ts-best-val { display: flex; align-items: baseline; gap: 16px; font-size: 34px; font-weight: 700; }
+.ts-best-time { display: inline-flex; align-items: center; gap: 5px; font-size: 20px; font-weight: 600; color: var(--text-2); }
+.ts-best-time .icon { width: 20px; height: 20px; align-self: center; }
+.ts-best-sub { font-size: 14px; color: var(--text-2); }
+
+/* המבחן עצמו */
+
+.ts-head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+.ts-clock { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; }
+.ts-clock .icon { color: var(--accent); }
+.ts-count { font-size: 18px; font-weight: 600; color: var(--text-2); }
+
+.ts-segments { display: flex; gap: 3px; }
+.ts-segments i { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-2); }
+.ts-segments i.now { background: var(--accent); }
+.ts-segments i.ok { background: var(--m-mastered); }
+.ts-segments i.bad { background: var(--m-hard); }
+
+/* תוצאות */
+
+.ts-score { padding: 22px 18px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+
+.ts-record {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--m-learning-bg);
+  color: var(--m-learning-fg);
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.ts-headline { font-size: 20px; font-weight: 700; color: var(--text-2); }
+.ts-big { font-size: 64px; font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }
+
+.ts-facts {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.ts-facts > div { display: flex; flex-direction: column; gap: 2px; }
+.ts-facts > div + div { border-inline-start: 1px solid var(--border); }
+.ts-fact-lbl { font-size: 14px; color: var(--text-2); }
+.ts-fact-val { display: flex; align-items: baseline; justify-content: center; gap: 8px; font-size: 22px; font-weight: 700; }
+.ts-fact-val small { font-size: 15px; font-weight: 500; color: var(--text-2); }
+
+.ts-mistakes { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.ts-mistakes .section-title { margin: 0; }
+.ts-mistakes ul { margin: 0; padding: 0; list-style: none; }
+
+.ts-mistakes li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-direction: row-reverse;   /* התרגיל בצד שמאל, "ענית" בצד ימין */
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 22px;
+}
+
+.ts-mistakes li + li { border-top: 1px solid var(--border); }
+.ts-given { font-size: 15px; color: var(--m-hard); font-weight: 600; }
+:root[data-theme="light"] .ts-given { color: var(--m-hard-fg); }
+
+.ts-actions { display: flex; flex-direction: column; gap: 10px; }

@@ -1,0 +1,104 @@
+/* ---------- מסך לוח הכפל ---------- */
+
+.view-table {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 10px;
+}
+
+/* הטבלה רחבה קצת יותר משאר המסך, כדי שהמשבצות יהיו גדולות ככל האפשר */
+.mt-grid {
+  display: grid;
+  grid-template-columns: 22px repeat(10, minmax(0, 1fr));
+  grid-template-rows: 22px;
+  gap: 3px;
+  margin-inline: -10px;
+}
+
+.mt-grid .hd {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.mt-grid .hd.corner { font-size: 15px; opacity: .6; }
+.mt-grid .hd.on { background: var(--accent); color: var(--accent-ink); }
+
+.mt-grid .cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  position: relative;
+}
+
+.cell.lv-none { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: var(--text-2); }
+.cell.lv-hard { background: var(--m-hard-bg); color: var(--m-hard-fg); }
+.cell.lv-learning { background: var(--m-learning-bg); color: var(--m-learning-fg); }
+.cell.lv-mastered { background: var(--m-mastered-bg); color: var(--m-mastered-fg); }
+
+.cell.sel {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+/* כרטיס התרגיל שנבחר */
+
+.fact-panel {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fact-empty {
+  margin: 0;
+  padding: 18px 8px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.fact-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 178px;   /* גובה קבוע, כדי שהכרטיס לא יקפוץ בין תרגיל לתרגיל */
+}
+
+.fact-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.fact-eq {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.fact-eq b { font-weight: 700; }
+
+.fact-level { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.fact-level .dot { width: 12px; height: 12px; }
+.fact-note { margin: 0; font-size: 14px; color: var(--text-2); }
+
+.fact-dots {
+  flex: none;
+  width: 155px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  direction: ltr;
+}
+
+.dots { fill: var(--accent); display: block; }
+.fact-caption { direction: rtl; font-size: 12px; color: var(--text-2); align-self: stretch; text-align: left; }

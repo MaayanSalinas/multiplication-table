@@ -1,0 +1,58 @@
+/* ---------- מסך ההתקנה ---------- */
+
+.view-install {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 18px;
+  flex: 1;
+}
+
+.in-hero { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+
+.in-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 26px;
+  box-shadow: 0 14px 30px -14px rgba(52, 72, 197, .7);
+  margin-bottom: 8px;
+}
+
+.in-title { margin: 0; font-size: 26px; font-weight: 700; }
+.in-lead { margin: 0; font-size: 16px; color: var(--text-2); max-width: 30ch; }
+
+.in-benefits {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: start;
+  font-size: 16px;
+}
+
+.in-benefits li { display: flex; align-items: center; gap: 10px; }
+.in-benefits .icon { width: 22px; height: 22px; color: var(--m-mastered); stroke-width: 2.6; }
+
+.in-steps { padding: 16px 18px; }
+.in-steps-title { margin: 0 0 12px; font-size: 16px; font-weight: 700; }
+.in-steps ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.in-steps li { display: flex; align-items: flex-start; gap: 12px; }
+
+.in-num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  flex: none;
+}
+
+.in-dots { font-size: 18px; }
+
+.in-actions { display: flex; flex-direction: column; gap: 10px; }

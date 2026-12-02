@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+*.local
+
+# Private docs: stay on this computer only (not pushed to the public repo)
+docs/

@@ -1,0 +1,148 @@
+/* ---------- מסך תרגול ---------- */
+
+.view-practice {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 10px;
+  flex: 1;
+}
+
+.section-title { margin: 6px 0 0; font-size: 19px; font-weight: 700; }
+.hint { margin: 0; font-size: 14px; color: var(--text-2); }
+.spacer { flex: 1; min-height: 8px; }
+
+/* בחירת לוחות */
+
+.tbl-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+
+.tbl-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 72px;
+  padding: 10px 8px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+
+.tbl-num { font-size: 24px; font-weight: 700; line-height: 1; }
+.tbl-bar { width: 100%; height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; direction: ltr; }
+.tbl-bar i { display: block; height: 100%; background: var(--m-mastered); border-radius: 3px; }
+
+.tbl-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tbl-chip[aria-pressed="true"] .tbl-bar { background: color-mix(in srgb, var(--accent-ink) 22%, transparent); }
+.tbl-chip[aria-pressed="true"] .tbl-bar i { background: var(--accent-ink); }
+
+.tbl-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* שורת המצב בזמן תרגול */
+
+.pr-stats { display: flex; align-items: center; gap: 14px; min-height: 40px; }
+.pr-count { display: flex; align-items: center; gap: 4px; font-size: 18px; }
+.pr-count .icon { width: 20px; height: 20px; stroke-width: 2.6; }
+.pr-count.ok .icon { color: var(--m-mastered); }
+.pr-count.bad .icon { color: var(--m-hard); }
+.pr-stats .today { flex: 1; }
+
+/* כרטיס התרגיל */
+
+.q-card {
+  flex: 1;
+  min-height: 190px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.q-eq {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 46px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  white-space: pre;
+}
+
+.q-box {
+  display: grid;
+  place-items: center;
+  min-width: 104px;
+  height: 76px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  border: 2.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.q-box.empty { color: var(--text-2); font-weight: 500; }
+
+.q-feedback { min-height: 30px; font-size: 20px; font-weight: 700; text-align: center; }
+
+.q-card[data-phase="right"] .q-box {
+  border-color: var(--m-mastered);
+  background: var(--m-mastered-bg);
+  color: var(--m-mastered-fg);
+  animation: pop .28s ease-out;
+}
+
+.q-card[data-phase="right"] .q-feedback { color: var(--m-mastered); }
+:root[data-theme="light"] .q-card[data-phase="right"] .q-feedback { color: var(--m-mastered-fg); }
+
+.q-card[data-phase="wrong"] .q-box {
+  border-color: var(--m-hard);
+  background: var(--m-hard-bg);
+  color: var(--m-hard-fg);
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+  animation: shake .3s ease-in-out;
+}
+
+.q-fix-label { display: block; font-size: 14px; font-weight: 500; color: var(--text-2); margin-bottom: 2px; }
+.q-fix { font-size: 30px; font-weight: 700; color: var(--m-mastered); }
+:root[data-theme="light"] .q-fix { color: var(--m-mastered-fg); }
+
+.q-next { max-width: 260px; }
+
+/* אנימציה קטנה ועדינה לתשובה נכונה, וניעור קל לטעות */
+@keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+
+/* מקלדת המספרים שלנו */
+
+.keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+
+.key {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  font-size: 28px;
+  font-weight: 600;
+  text-align: center;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.key:active { background: var(--surface-2); transform: scale(.97); }
+.key .icon { width: 30px; height: 30px; }
+.key-del { color: var(--text-2); }
+.key-ok { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.key-ok .icon { stroke-width: 2.6; }
+.key-ok:active { background: var(--accent); filter: brightness(.92); }
+.key-ok:disabled { opacity: .4; }
+/* במצב טעות כל המקלדת כבויה, ורק כפתור "המשך" פעיל */
+.q-card[data-phase="wrong"] ~ .keypad .key { opacity: .4; }

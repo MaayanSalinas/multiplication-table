@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- רקע מלא בלי פינות מעוגלות: אנדרואיד חותך את הצורה בעצמו.
+       כל הנקודות בתוך "האזור הבטוח" (עיגול ברדיוס 40 מהמרכז). -->
+  <rect width="100" height="100" fill="#3448C5"/>
+  <g fill="#2D9F6B"><circle cx="30" cy="30" r="7.5"/><circle cx="50" cy="30" r="7.5"/><circle cx="30" cy="50" r="7.5"/></g>
+  <g fill="#ECA834"><circle cx="70" cy="30" r="7.5"/><circle cx="50" cy="50" r="7.5"/><circle cx="30" cy="70" r="7.5"/></g>
+  <g fill="#E0574C"><circle cx="70" cy="50" r="7.5"/><circle cx="50" cy="70" r="7.5"/></g>
+  <circle cx="70" cy="70" r="7.5" fill="#FFFFFF"/>
+</svg>

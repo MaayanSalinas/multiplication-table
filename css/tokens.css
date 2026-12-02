@@ -1,0 +1,68 @@
+/* אסימוני עיצוב (design tokens): כל הצבעים, הרדיוסים והמרווחים במקום אחד.
+   המסכים משתמשים רק במשתנים האלה, כך שמצב כהה/בהיר הוא החלפת ערכים בלבד. */
+
+:root {
+  color-scheme: light;
+
+  /* רקעים וטקסט */
+  --bg: #F6F4EF;
+  --surface: #FFFFFF;
+  --surface-2: #EFECE5;
+  --border: #E2DED5;
+  --text: #1B1D23;
+  --text-2: #5C606B;
+
+  /* צבע מוביל אחד */
+  --accent: #3448C5;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E6E9FA;
+
+  /* צבעי שליטה */
+  --m-none: #D8D4CB;
+  --m-hard: #E0574C;
+  --m-learning: #ECA834;
+  --m-mastered: #2D9F6B;
+
+  /* אותם צבעים בגרסה רכה, לרקע של משבצות עם מספר בתוכן */
+  --m-hard-bg: #F7C5BF;      --m-hard-fg: #7A1D15;
+  --m-learning-bg: #F9E1AA;  --m-learning-fg: #5A3C00;
+  --m-mastered-bg: #BFE6D1;  --m-mastered-fg: #0E4A2F;
+
+  --flame: #E8792B;
+
+  --shadow: 0 1px 2px rgba(27, 29, 35, .05), 0 10px 24px -14px rgba(27, 29, 35, .18);
+
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 10px;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", "Noto Sans", Arial, sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #111317;
+  --surface: #1A1D23;
+  --surface-2: #242831;
+  --border: #2B303A;
+  --text: #ECEDF0;
+  --text-2: #9DA3AF;
+
+  --accent: #8C9EFF;
+  --accent-ink: #0F1430;
+  --accent-soft: #232A4D;
+
+  --m-none: #363B46;
+  --m-hard: #F0756B;
+  --m-learning: #F1BA5C;
+  --m-mastered: #46C58B;
+
+  --m-hard-bg: #762F2A;      --m-hard-fg: #FFD6D1;
+  --m-learning-bg: #6A4C12;  --m-learning-fg: #FCE6B5;
+  --m-mastered-bg: #1D5940;  --m-mastered-fg: #CFF3E0;
+
+  --flame: #F59A52;
+
+  --shadow: none;
+}
