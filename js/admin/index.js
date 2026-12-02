@@ -36,7 +36,7 @@ function ago(iso) {
   return `לפני ${daysText(days)}`;
 }
 
-const avatar = (p, size = '') => `<span class="ad-av av-${esc(p.color || 'indigo')} ${size}" aria-hidden="true">${esc(p.avatar || [...(p.display_name || '?')][0])}</span>`;
+const avatar = (p, size = '') => `<span class="mg-av av-${esc(p.color || 'indigo')} ${size}" aria-hidden="true">${esc(p.avatar || [...(p.display_name || '?')][0])}</span>`;
 
 let stylesLoaded = false;
 function loadStyles() {
@@ -52,7 +52,7 @@ function loadStyles() {
 // (האלמנט #view משותף לכל המסכים באפליקציה)
 function fresh(host) {
   const root = document.createElement('div');
-  root.className = 'ad-root';
+  root.className = 'mg-root';
   host.replaceChildren(root);
   return root;
 }
@@ -62,10 +62,10 @@ let freshCode = null;   // קוד שהופק עכשיו. מוצג פעם אחת 
 /* ---------- שורת מצב זמנית לאבחון (DIAG): תוסר אחרי שהבעיה תימצא ---------- */
 let diagMounts = 0;
 function diag(text) {
-  let line = document.getElementById('ad-diag');
+  let line = document.getElementById('mg-diag');
   if (!line) {
     line = document.createElement('div');
-    line.id = 'ad-diag';
+    line.id = 'mg-diag';
     line.style.cssText = 'position:fixed;inset-inline:0;bottom:0;z-index:99;padding:6px 10px;font:12px/1.4 system-ui,sans-serif;background:#222;color:#fff;direction:rtl;text-align:center';
     document.body.appendChild(line);
   }
@@ -86,7 +86,7 @@ export default {
       await fn(...args);
       diag(`3 צויר: ${fn.name} · תווים במסך: ${el.textContent.trim().length}`);
     };
-    el.innerHTML = '<p class="ad-loading">טוען…</p>';
+    el.innerHTML = '<p class="mg-loading">טוען…</p>';
     const slow = setTimeout(() => diag('תקוע יותר מ-10 שניות בהמתנה לתשובה מהשרת'), 10_000);
 
     (async () => {
@@ -99,7 +99,7 @@ export default {
         clearTimeout(slow);
         diag(`2 שגיאה: ${err && (err.message || err.code || String(err))}`);
         console.warn(err);
-        if (alive) el.innerHTML = `<p class="ad-loading">${navigator.onLine ? 'משהו השתבש. אפשר לנסות שוב.' : 'מסך הניהול צריך אינטרנט.'}</p>`;
+        if (alive) el.innerHTML = `<p class="mg-loading">${navigator.onLine ? 'משהו השתבש. אפשר לנסות שוב.' : 'מסך הניהול צריך אינטרנט.'}</p>`;
         return;
       }
       if (!alive) { diag('הכניסה הזאת הוחלפה בכניסה חדשה לפני הציור'); return; }
@@ -111,7 +111,7 @@ export default {
     })().catch((err) => {
       diag(`שגיאה בציור: ${err && (err.message || String(err))}`);
       console.warn('admin', err);
-      if (alive) el.innerHTML = '<p class="ad-loading">משהו השתבש. אפשר לנסות שוב.</p>';
+      if (alive) el.innerHTML = '<p class="mg-loading">משהו השתבש. אפשר לנסות שוב.</p>';
     });
 
     return () => { alive = false; clearTimeout(slow); };
@@ -123,28 +123,28 @@ export default {
 function loginView(host) {
   const el = fresh(host);
   el.innerHTML = `
-    <section class="card ad-login">
-      <h2 class="ad-h">כניסת מנהל</h2>
-      <p class="ad-sub">נשלח קישור כניסה למייל. לחיצה עליו מחזירה לכאן, מחובר.</p>
-      <form id="ad-login-form" novalidate>
-        <label class="ad-label" for="ad-email">מייל</label>
-        <input class="ad-input" id="ad-email" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="name@example.com">
-        <p class="ad-msg" id="ad-login-msg" hidden></p>
-        <button class="btn-primary" type="submit" id="ad-send">שליחת קישור</button>
+    <section class="card mg-login">
+      <h2 class="mg-h">כניסת מנהל</h2>
+      <p class="mg-sub">נשלח קישור כניסה למייל. לחיצה עליו מחזירה לכאן, מחובר.</p>
+      <form id="mg-login-form" novalidate>
+        <label class="mg-label" for="mg-email">מייל</label>
+        <input class="mg-input" id="mg-email" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="name@example.com">
+        <p class="mg-msg" id="mg-login-msg" hidden></p>
+        <button class="btn-primary" type="submit" id="mg-send">שליחת קישור</button>
       </form>
-      <p class="ad-note">אפשר לבקש עד 2 קישורים בשעה. הקישור מגיע מ־Supabase, באנגלית.</p>
+      <p class="mg-note">אפשר לבקש עד 2 קישורים בשעה. הקישור מגיע מ־Supabase, באנגלית.</p>
     </section>`;
 
-  const form = el.querySelector('#ad-login-form');
-  const input = el.querySelector('#ad-email');
-  const msg = el.querySelector('#ad-login-msg');
-  const show = (kind, text) => { msg.hidden = false; msg.className = `ad-msg ad-${kind}`; msg.textContent = text; };
+  const form = el.querySelector('#mg-login-form');
+  const input = el.querySelector('#mg-email');
+  const msg = el.querySelector('#mg-login-msg');
+  const show = (kind, text) => { msg.hidden = false; msg.className = `mg-msg ad-${kind}`; msg.textContent = text; };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = input.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show('error', 'צריך מייל מלא, למשל name@example.com');
-    const btn = el.querySelector('#ad-send');
+    const btn = el.querySelector('#mg-send');
     btn.textContent = 'שולחים…';
     try {
       await api.sendMagicLink(email);
@@ -170,37 +170,37 @@ async function overviewView(host) {
 
   const card = (r) => {
     const pending = !r.device_count;
-    return `<button type="button" class="card ad-person" data-go="${A(`p/${r.profile_id}`)}">
+    return `<button type="button" class="card mg-person" data-go="${A(`p/${r.profile_id}`)}">
       ${avatar(r, 'lg')}
-      <span class="ad-person-main">
-        <span class="ad-person-top"><b class="ad-name">${esc(r.display_name)}</b>
+      <span class="mg-person-main">
+        <span class="mg-person-top"><b class="mg-name">${esc(r.display_name)}</b>
           ${pending ? `<span class="chip chip-wait">${r.active_code_expires_at ? 'קוד נשלח, עוד לא נכנס' : 'לא מחובר'}</span>` : ''}
           ${r.progress_reset_at ? '<span class="chip">אופס</span>' : ''}</span>
-        <span class="ad-meter"><i style="width:${r.mastery_percent}%"></i></span>
-        <span class="ad-person-stats">
+        <span class="mg-meter"><i style="width:${r.mastery_percent}%"></i></span>
+        <span class="mg-person-stats">
           <span>${ltr(`${r.mastery_percent}%`, 'num')} שליטה</span>
           <span>${r.current_streak ? `🔥 ${ltr(String(r.current_streak), 'num')} ימים` : 'אין רצף'}</span>
           <span>${ltr(String(r.week_answers || 0), 'num')} השבוע</span>
         </span>
-        <span class="ad-last">${esc(ago(r.last_answered_at))}</span>
+        <span class="mg-last">${esc(ago(r.last_answered_at))}</span>
       </span>
     </button>`;
   };
 
   el.innerHTML = `
-    <p class="ad-summary">${family.length ? `${family.length} בני משפחה · ${today} תרגלו היום` : 'עוד אין בני משפחה'}</p>
-    <div class="ad-list">${family.map(card).join('')}</div>
+    <p class="mg-summary">${family.length ? `${family.length} בני משפחה · ${today} תרגלו היום` : 'עוד אין בני משפחה'}</p>
+    <div class="mg-list">${family.map(card).join('')}</div>
     <button type="button" class="btn-soft" data-go="${A('new')}">+ בן משפחה חדש</button>
 
-    <h3 class="ad-section">הפרופיל שלי</h3>
+    <h3 class="mg-section">הפרופיל שלי</h3>
     ${mine ? card(mine) : `<button type="button" class="btn-soft" data-go="${A('new/me')}">יצירת פרופיל שחקן בשבילי</button>`}
 
-    <button type="button" class="ad-signout" id="ad-signout">יציאה מחשבון המנהל</button>`;
+    <button type="button" class="mg-signout" id="mg-signout">יציאה מחשבון המנהל</button>`;
 
   el.addEventListener('click', async (e) => {
     const link = e.target.closest('[data-go]');
     if (link) return go(link.dataset.go);
-    if (e.target.closest('#ad-signout') && confirm('לצאת מחשבון המנהל בטלפון הזה?')) {
+    if (e.target.closest('#mg-signout') && confirm('לצאת מחשבון המנהל בטלפון הזה?')) {
       await api.signOut();
       location.replace(location.pathname);
     }
@@ -214,7 +214,7 @@ async function detailView(host, id, showCode) {
   if (showCode && !freshCode && api.isDemo) freshCode = { ...(await api.createCode(id)), profileId: id };
   const el = fresh(host);
   if (!d.profile) {
-    el.innerHTML = '<p class="ad-loading">הפרופיל לא נמצא.</p>';
+    el.innerHTML = '<p class="mg-loading">הפרופיל לא נמצא.</p>';
     return;
   }
   const p = d.profile;
@@ -246,72 +246,72 @@ async function detailView(host, id, showCode) {
   el.innerHTML = `
     ${code ? codeCard(code, p) : ''}
 
-    <section class="card ad-head">
+    <section class="card mg-head">
       ${avatar(p, 'xl')}
-      <div class="ad-head-main">
-        <h2 class="ad-h">${name}</h2>
-        <p class="ad-sub">${esc(ago(p.last_answered_at))}${p.progress_reset_at ? ` · אופס ב־${esc(when.format(new Date(p.progress_reset_at)))}` : ''}</p>
+      <div class="mg-head-main">
+        <h2 class="mg-h">${name}</h2>
+        <p class="mg-sub">${esc(ago(p.last_answered_at))}${p.progress_reset_at ? ` · אופס ב־${esc(when.format(new Date(p.progress_reset_at)))}` : ''}</p>
       </div>
     </section>
 
-    <div class="ad-kpis">
-      <div class="ad-kpi"><b>${ltr(`${summary.percent}%`, 'num')}</b><span>שליטה</span></div>
-      <div class="ad-kpi"><b>${ltr(String(p.current_streak), 'num')}</b><span>ימים ברצף</span></div>
-      <div class="ad-kpi"><b>${ltr(String(p.total_answers), 'num')}</b><span>תרגילים</span></div>
-      <div class="ad-kpi"><b>${ltr(String(p.test_count), 'num')}</b><span>מבחנים</span></div>
+    <div class="mg-kpis">
+      <div class="mg-kpi"><b>${ltr(`${summary.percent}%`, 'num')}</b><span>שליטה</span></div>
+      <div class="mg-kpi"><b>${ltr(String(p.current_streak), 'num')}</b><span>ימים ברצף</span></div>
+      <div class="mg-kpi"><b>${ltr(String(p.total_answers), 'num')}</b><span>תרגילים</span></div>
+      <div class="mg-kpi"><b>${ltr(String(p.test_count), 'num')}</b><span>מבחנים</span></div>
     </div>
 
-    <section class="card ad-block">
-      <h3 class="ad-block-title">מפת שליטה</h3>
-      <div class="mt-grid ad-grid" dir="ltr">${cells}</div>
+    <section class="card mg-block">
+      <h3 class="mg-block-title">מפת שליטה</h3>
+      <div class="mt-grid mg-grid" dir="ltr">${cells}</div>
       ${legendHtml(summary)}
     </section>
 
-    <section class="card ad-block">
-      <h3 class="ad-block-title">14 הימים האחרונים</h3>
-      <p class="ad-sub">${ltr(String(bars.total), 'num')} תרגילים · ${bars.activeDays} ימים שנספרו ברצף · הקו המקווקו = 10 ביום</p>
+    <section class="card mg-block">
+      <h3 class="mg-block-title">14 הימים האחרונים</h3>
+      <p class="mg-sub">${ltr(String(bars.total), 'num')} תרגילים · ${bars.activeDays} ימים שנספרו ברצף · הקו המקווקו = 10 ביום</p>
       ${bars.svg}
-      <p class="ad-legend"><i class="sw sw-ok"></i>נכונות <i class="sw sw-all"></i>טעויות</p>
+      <p class="mg-legend"><i class="sw sw-ok"></i>נכונות <i class="sw sw-all"></i>טעויות</p>
     </section>
 
-    <section class="card ad-block">
-      <h3 class="ad-block-title">ציוני מבחנים</h3>
-      ${d.tests.length ? testLine(d.tests) : '<p class="ad-sub">עוד לא היו מבחנים.</p>'}
+    <section class="card mg-block">
+      <h3 class="mg-block-title">ציוני מבחנים</h3>
+      ${d.tests.length ? testLine(d.tests) : '<p class="mg-sub">עוד לא היו מבחנים.</p>'}
     </section>
 
-    <section class="card ad-block">
-      <h3 class="ad-block-title">התרגילים הקשים</h3>
-      ${hardest.length ? `<ol class="ad-hard">${hardest.map((s) => `<li>
+    <section class="card mg-block">
+      <h3 class="mg-block-title">התרגילים הקשים</h3>
+      ${hardest.length ? `<ol class="mg-hard">${hardest.map((s) => `<li>
           <span class="dot m-${s.level}"></span>${ltr(`${eq(s.a, s.b)} = ${s.a * s.b}`)}
-          <span class="ad-hard-meta">${s.recentWrong} טעויות מ־${s.recent.length} אחרונות · ${s.wrong} מ־${s.total} בסך הכול</span>
-        </li>`).join('')}</ol>` : '<p class="ad-sub">אין טעויות. 👏</p>'}
+          <span class="mg-hard-meta">${s.recentWrong} טעויות מ־${s.recent.length} אחרונות · ${s.wrong} מ־${s.total} בסך הכול</span>
+        </li>`).join('')}</ol>` : '<p class="mg-sub">אין טעויות. 👏</p>'}
     </section>
 
-    <section class="card ad-block ad-manage">
-      <h3 class="ad-block-title">ניהול</h3>
+    <section class="card mg-block mg-manage">
+      <h3 class="mg-block-title">ניהול</h3>
       <button type="button" class="btn-primary" data-act="code">${d.devices.length ? 'קוד כניסה לטלפון נוסף' : 'קוד כניסה חדש'}</button>
-      ${p.active_code_expires_at && !code ? `<p class="ad-sub">יש קוד פעיל עד ${esc(when.format(new Date(p.active_code_expires_at)))}. קוד חדש יבטל אותו.</p>` : ''}
+      ${p.active_code_expires_at && !code ? `<p class="mg-sub">יש קוד פעיל עד ${esc(when.format(new Date(p.active_code_expires_at)))}. קוד חדש יבטל אותו.</p>` : ''}
 
-      <h4 class="ad-mini">טלפונים מחוברים</h4>
-      ${d.devices.length ? `<ul class="ad-devices">${d.devices.map((dv, i) => `<li>
+      <h4 class="mg-mini">טלפונים מחוברים</h4>
+      ${d.devices.length ? `<ul class="mg-devices">${d.devices.map((dv, i) => `<li>
           <span>טלפון ${i + 1} · נראה ${esc(ago(dv.last_seen_at))}</span>
-          <button type="button" class="ad-link danger" data-act="revoke" data-user="${esc(dv.user_id)}">ניתוק</button>
-        </li>`).join('')}</ul>` : '<p class="ad-sub">אין טלפון מחובר.</p>'}
+          <button type="button" class="mg-link danger" data-act="revoke" data-user="${esc(dv.user_id)}">ניתוק</button>
+        </li>`).join('')}</ul>` : '<p class="mg-sub">אין טלפון מחובר.</p>'}
 
-      <h4 class="ad-mini">פרטים</h4>
-      <div class="ad-row-btns">
+      <h4 class="mg-mini">פרטים</h4>
+      <div class="mg-row-btns">
         <button type="button" class="btn-soft" data-act="edit">עריכת שם ואימוג'י</button>
       </div>
 
-      <h4 class="ad-mini">התקדמות</h4>
-      <div class="ad-row-btns">
+      <h4 class="mg-mini">התקדמות</h4>
+      <div class="mg-row-btns">
         ${p.progress_reset_at
           ? '<button type="button" class="btn-soft" data-act="undo">ביטול האיפוס</button>'
           : '<button type="button" class="btn-soft" data-act="reset">איפוס התקדמות</button>'}
       </div>
-      <p class="ad-sub">איפוס לא מוחק כלום: הוא מתחיל ספירה חדשה מעכשיו, ואפשר לבטל אותו.</p>
+      <p class="mg-sub">איפוס לא מוחק כלום: הוא מתחיל ספירה חדשה מעכשיו, ואפשר לבטל אותו.</p>
 
-      <button type="button" class="ad-link danger ad-delete" data-act="delete">מחיקת ${name} לצמיתות</button>
+      <button type="button" class="mg-link danger mg-delete" data-act="delete">מחיקת ${name} לצמיתות</button>
     </section>`;
 
   el.addEventListener('click', async (e) => {
@@ -361,11 +361,11 @@ async function detailView(host, id, showCode) {
 function codeCard(code, p) {
   const url = `${location.origin}${location.pathname}`;
   const message = `הקוד שלך ללוח הכפל: ${code.code_display}\nנכנסים כאן: ${url}`;
-  return `<section class="card ad-code" aria-live="polite">
-      <p class="ad-code-for">קוד כניסה בשביל ${esc(p.display_name)}</p>
-      <div class="ad-code-value" dir="ltr">${esc(code.code_display)}</div>
-      <p class="ad-sub">עובד פעם אחת, עד ${esc(when.format(new Date(code.expires_at)))}. הקוד מוצג רק עכשיו ולא נשמר בשום מקום.</p>
-      <div class="ad-code-btns">
+  return `<section class="card mg-code" aria-live="polite">
+      <p class="mg-code-for">קוד כניסה בשביל ${esc(p.display_name)}</p>
+      <div class="mg-code-value" dir="ltr">${esc(code.code_display)}</div>
+      <p class="mg-sub">עובד פעם אחת, עד ${esc(when.format(new Date(code.expires_at)))}. הקוד מוצג רק עכשיו ולא נשמר בשום מקום.</p>
+      <div class="mg-code-btns">
         <a class="btn-primary" href="https://wa.me/?text=${encodeURIComponent(message)}" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
         <button type="button" class="btn-soft" data-act="copy" data-text="${esc(message)}">העתקה</button>
       </div>
@@ -386,37 +386,37 @@ async function newView(host, forMe) {
   let colorSel = current?.color || COLORS[0];
 
   el.innerHTML = `
-    <section class="card ad-block">
-      <h2 class="ad-h">${editId ? 'עריכת פרטים' : forMe ? 'הפרופיל שלי' : 'בן משפחה חדש'}</h2>
-      <form id="ad-new" novalidate>
-        <label class="ad-label" for="ad-name">שם</label>
-        <input class="ad-input" id="ad-name" maxlength="30" value="${esc(current?.display_name || '')}" placeholder="נועה">
-        <span class="ad-label">אימוג'י</span>
-        <div class="ad-pick" id="ad-avatars">${AVATARS.map((a) => `<button type="button" class="ad-pick-btn${a === avatarSel ? ' on' : ''}" data-avatar="${a}">${a}</button>`).join('')}</div>
-        <span class="ad-label">צבע</span>
-        <div class="ad-pick" id="ad-colors">${COLORS.map((c) => `<button type="button" class="ad-pick-btn ad-color av-${c}${c === colorSel ? ' on' : ''}" data-color="${c}" aria-label="${c}"></button>`).join('')}</div>
-        <p class="ad-msg ad-error" id="ad-new-msg" hidden></p>
+    <section class="card mg-block">
+      <h2 class="mg-h">${editId ? 'עריכת פרטים' : forMe ? 'הפרופיל שלי' : 'בן משפחה חדש'}</h2>
+      <form id="mg-new" novalidate>
+        <label class="mg-label" for="mg-name">שם</label>
+        <input class="mg-input" id="mg-name" maxlength="30" value="${esc(current?.display_name || '')}" placeholder="נועה">
+        <span class="mg-label">אימוג'י</span>
+        <div class="mg-pick" id="mg-avatars">${AVATARS.map((a) => `<button type="button" class="mg-pick-btn${a === avatarSel ? ' on' : ''}" data-avatar="${a}">${a}</button>`).join('')}</div>
+        <span class="mg-label">צבע</span>
+        <div class="mg-pick" id="mg-colors">${COLORS.map((c) => `<button type="button" class="mg-pick-btn mg-color av-${c}${c === colorSel ? ' on' : ''}" data-color="${c}" aria-label="${c}"></button>`).join('')}</div>
+        <p class="mg-msg mg-error" id="mg-new-msg" hidden></p>
         <button class="btn-primary" type="submit">${editId ? 'שמירה' : forMe ? 'יצירה' : 'יצירה והפקת קוד'}</button>
       </form>
     </section>`;
 
-  el.querySelector('#ad-avatars').addEventListener('click', (e) => {
+  el.querySelector('#mg-avatars').addEventListener('click', (e) => {
     const b = e.target.closest('[data-avatar]');
     if (!b) return;
     avatarSel = b.dataset.avatar;
     for (const x of el.querySelectorAll('[data-avatar]')) x.classList.toggle('on', x === b);
   });
-  el.querySelector('#ad-colors').addEventListener('click', (e) => {
+  el.querySelector('#mg-colors').addEventListener('click', (e) => {
     const b = e.target.closest('[data-color]');
     if (!b) return;
     colorSel = b.dataset.color;
     for (const x of el.querySelectorAll('[data-color]')) x.classList.toggle('on', x === b);
   });
 
-  el.querySelector('#ad-new').addEventListener('submit', async (e) => {
+  el.querySelector('#mg-new').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = el.querySelector('#ad-name').value.trim();
-    const msg = el.querySelector('#ad-new-msg');
+    const name = el.querySelector('#mg-name').value.trim();
+    const msg = el.querySelector('#mg-new-msg');
     if (!name) { msg.hidden = false; msg.textContent = 'צריך שם.'; return; }
     try {
       if (editId) {
