@@ -6,7 +6,7 @@ import { getClient, getMe } from '../supabase.js';
 
 export const isDemo = new URLSearchParams(location.search).has('demo');
 let demo = null;
-const demoData = async () => (demo ||= await import('./demo.js'));
+const demoData = async () => (demo ||= await import(`./demo.js${new URL(import.meta.url).search}`));
 
 const iso = (value) => new Date(value).toISOString();
 const check = ({ data, error }) => {

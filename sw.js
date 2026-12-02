@@ -10,7 +10,7 @@
 //
 // קובץ חדש באפליקציה? להוסיף אותו ל-FILES. הבדיקה: node tools/check-sw.mjs
 
-const CACHE = 'mt-v2';
+const CACHE = 'mt-v3';
 
 const FILES = [
   './',
@@ -75,7 +75,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
-  if (new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  // מסך הניהול: תמיד מהרשת, אף פעם לא מהמטמון (וגם לא נשמר בו)
+  if (url.pathname.includes('/js/admin/')) return;
   event.respondWith(respond(event));
 });
 

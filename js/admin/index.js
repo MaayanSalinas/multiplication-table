@@ -8,8 +8,8 @@
 //   new          בן משפחה חדש
 //   new/me       פרופיל השחקן של המנהל
 
-import * as api from './api.js';
-import { dailyBars, testLine } from './charts.js';
+import * as api from './api.js?v=3';            // ?v= = ADMIN_VERSION שב-js/config.js
+import { dailyBars, testLine } from './charts.js?v=3';
 import { buildStats, summarize, MAX, factKey } from '../logic.js';
 import { esc, ltr, eq, legendHtml, LEVEL_LABELS, daysText } from '../ui.js';
 import { go, redirect, replace } from '../nav.js';
@@ -44,7 +44,7 @@ function loadStyles() {
   stylesLoaded = true;
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = new URL('./admin.css', import.meta.url).href;
+  link.href = new URL(`./admin.css${new URL(import.meta.url).search}`, import.meta.url).href;
   document.head.appendChild(link);
 }
 

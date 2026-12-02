@@ -19,7 +19,7 @@ import * as badges from './screens/badges.js';
 import * as install from './screens/install.js';
 import * as login from './screens/login.js';
 import { isStandalone, installSkipped } from './install.js';
-import { ADMIN_ROUTE } from './config.js';
+import { ADMIN_ROUTE, ADMIN_VERSION } from './config.js';
 
 const demo = new URLSearchParams(location.search).has('demo');
 
@@ -35,7 +35,7 @@ const loginScreen = demo ? login : {
 // מסך הניהול: קובץ נפרד שנטען רק כשנכנסים לכתובת שלו
 const adminScreen = {
   title: 'ניהול',
-  lazy: () => import('./admin/index.js'),
+  lazy: () => import(`./admin/index.js?v=${ADMIN_VERSION}`),
 };
 
 const routes = { '': home, table, practice, test, badges, install, login: loginScreen, [ADMIN_ROUTE]: adminScreen };
