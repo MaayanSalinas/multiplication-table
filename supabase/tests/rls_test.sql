@@ -538,15 +538,15 @@ begin
     -- ---------------------------------------------------------------
     -- Login codes
     -- ---------------------------------------------------------------
-    v_step := 'admin creates a code: 6 digits, 7 days, only a fingerprint stored';
+    v_step := 'admin creates a code: 6 digits, 2 days, only a fingerprint stored';
     j := public.create_login_code(p_a);
     code_1 := j->>'code';
     select count(*) into n from public.login_codes
      where profile_id = p_a and used_at is null and revoked_at is null
        and code_hash = encode(sha256(convert_to(code_1, 'UTF8')), 'hex')
        and code_hash <> code_1
-       and expires_at > now() + interval '6 days 23 hours'
-       and expires_at <= now() + interval '7 days';
+       and expires_at > now() + interval '1 day 23 hours'
+       and expires_at <= now() + interval '2 days';
     v_r := v_r || jsonb_build_object('check', v_step, 'pass',
       n = 1 and code_1 ~ '^[0-9]{6}$'
       and j->>'code_display' = substr(code_1, 1, 3) || '-' || substr(code_1, 4, 3));
