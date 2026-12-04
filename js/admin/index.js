@@ -8,8 +8,8 @@
 //   new          בן משפחה חדש
 //   new/me       פרופיל השחקן של המנהל
 
-import * as api from './api.js?v=4';            // ?v= = ADMIN_VERSION שב-js/config.js
-import { dailyBars, testLine } from './charts.js?v=4';
+import * as api from './api.js?v=5';            // ?v= = ADMIN_VERSION שב-js/config.js
+import { dailyBars, testLine } from './charts.js?v=5';
 import { buildStats, summarize, MAX, factKey } from '../logic.js';
 import { esc, ltr, eq, legendHtml, LEVEL_LABELS, daysText } from '../ui.js';
 import { go, redirect, replace } from '../nav.js';
@@ -111,23 +111,49 @@ function loginView(host) {
   const form = el.querySelector('#mg-login-form');
   const input = el.querySelector('#mg-email');
   const msg = el.querySelector('#mg-login-msg');
-  const show = (kind, text) => { msg.hidden = false; msg.className = `mg-msg ad-${kind}`; msg.textContent = text; };
+  const btn = el.querySelector('#mg-send');
+  const show = (kind, text) => { msg.hidden = false; msg.className = `mg-msg mg-${kind}`; msg.textContent = text; };
 
+  // חזרה מקישור שפג או שכבר נוצל (main.js שומר את זה כשהקישור חוזר עם שגיאה)
+  const linkError = sessionStorage.getItem('mt.linkError');
+  if (linkError) {
+    sessionStorage.removeItem('mt.linkError');
+    show('error', 'הקישור הזה כבר לא תקף: הוא פג או שכבר נוצל, או שנשלח אחריו קישור חדש יותר. כדאי לפתוח את המייל החדש ביותר, או לבקש קישור חדש.');
+  }
+
+  // נעילה לדקה אחרי שליחה, גם אחרי רענון: שליחה כפולה יוצרת שני קישורים, והראשון כבר לא עובד
+  const LOCK_MS = 60_000;
+  let timer = null;
+  const lockLeft = () => Math.max(0, Number(localStorage.getItem('mt.linkSentAt') || 0) + LOCK_MS - Date.now());
+  function paintLock() {
+    const left = lockLeft();
+    btn.disabled = left > 0;
+    btn.textContent = left > 0 ? `אפשר לבקש שוב בעוד ${Math.ceil(left / 1000)} שניות` : 'שליחת קישור';
+    clearTimeout(timer);
+    if (left > 0) timer = setTimeout(() => { if (btn.isConnected) paintLock(); }, 1000);
+  }
+  paintLock();
+
+  let sending = false;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (sending || lockLeft() > 0) return;
     const email = input.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show('error', 'צריך מייל מלא, למשל name@example.com');
-    const btn = el.querySelector('#mg-send');
+    sending = true;
+    btn.disabled = true;
     btn.textContent = 'שולחים…';
     try {
       await api.sendMagicLink(email);
-      show('ok', 'נשלח. פותחים את המייל בטלפון הזה ולוחצים על הקישור.');
+      localStorage.setItem('mt.linkSentAt', String(Date.now()));
+      show('ok', 'נשלח. פותחים את המייל בדפדפן הזה ולוחצים על הקישור. אם הגיעו כמה מיילים, רק החדש ביותר עובד.');
     } catch (err) {
       console.warn(err);
       // לא מגלים אם המייל קיים או לא. מסבירים רק מגבלת קצב, שהיא הסיבה הנפוצה
-      show('error', /rate|limit|security purposes/i.test(err.message || '') ? 'יותר מדי בקשות. אפשר לבקש שוב בעוד כמה דקות.' : 'השליחה לא הצליחה. כדאי לבדוק את המייל ולנסות שוב.');
+      show('error', /rate|limit|security purposes/i.test(err.message || '') ? 'יותר מדי בקשות. אפשר לבקש קישור חדש בעוד שעה בערך.' : 'השליחה לא הצליחה. כדאי לבדוק את המייל ולנסות שוב.');
     }
-    btn.textContent = 'שליחת קישור';
+    sending = false;
+    paintLock();
   });
 }
 

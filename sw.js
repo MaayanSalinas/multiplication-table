@@ -10,7 +10,7 @@
 //
 // קובץ חדש באפליקציה? להוסיף אותו ל-FILES. הבדיקה: node tools/check-sw.mjs
 
-const CACHE = 'mt-v4';
+const CACHE = 'mt-v5';
 
 const FILES = [
   './',

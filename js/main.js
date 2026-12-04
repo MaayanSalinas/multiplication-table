@@ -175,6 +175,10 @@ initPrefs({ themeBtn: document.getElementById('btn-theme'), soundBtn: document.g
 
 // חזרה מקישור הכניסה במייל: הזהות נמצאת בכתובת. נותנים ל-supabase-js לקרוא ולנקות אותה לפני הניתוב
 if (!demo && /access_token=|error_description=/.test(location.hash)) {
+  // קישור שפג או שכבר נוצל חוזר עם error_code בכתובת. שומרים אותו כדי שמסך הכניסה יסביר מה קרה
+  const failed = new URLSearchParams(location.hash.slice(1)).get('error_code')
+    || (/error_description=/.test(location.hash) ? 'unknown' : null);
+  if (failed) sessionStorage.setItem('mt.linkError', failed);
   const { getClient } = await loadApi();
   await getClient().auth.getSession();
   history.replaceState(null, '', `${location.pathname}#/${ADMIN_ROUTE}`);
